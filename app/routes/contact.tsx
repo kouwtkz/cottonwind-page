@@ -1,7 +1,7 @@
 import type { Route } from "./+types/contact";
 import { SetMetaDefault, type SetRootProps } from "~/components/utils/SetMeta";
 import { getDataFromMatches } from "~/components/utils/RoutesUtils";
-import { ContactPage } from "~/page/ContactPage";
+import { useEnv } from "~/components/state/EnvState";
 
 export function meta({ matches }: Route.MetaArgs) {
   return SetMetaDefault({
@@ -12,5 +12,14 @@ export function meta({ matches }: Route.MetaArgs) {
 }
 
 export default function Page() {
-  return <ContactPage />;
+  return <></>;
+}
+
+export function FormLink() {
+  const env = useEnv()[0];
+  return (
+    <h3>
+      <a href={env?.CONTACT_LINK} target="contact">＞＞ おといあわせはこちら ＜＜</a>
+    </h3>
+  );
 }

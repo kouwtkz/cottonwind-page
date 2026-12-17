@@ -23,6 +23,7 @@ interface __BaseEnv_Env {
 	BLUESKY_HANDLE: string;
 	TWITTER_HANDLE: string;
 	EMAIL: string;
+	CONTACT_LINK: string;
 	SINCE: string;
 	FOOTER_LINKS: string[];
 	SITE_IMAGE: string;

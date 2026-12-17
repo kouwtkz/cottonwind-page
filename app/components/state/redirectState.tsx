@@ -64,10 +64,12 @@ function RedirectCheck() {
   useEffect(() => {
     const target = redirectsMap?.get(pathname);
     if (target) {
-      const Url = new URL(location.href);
-      Url.pathname = target.redirect;
-      const path = Url.href.slice(Url.origin.length);
-      nav(path, { state, replace: true });
+      const Url = new URL(target.redirect, location.href);
+      if (Url.host === location.host) {
+        nav(Url.pathname, { state, replace: true });
+      } else {
+        location.replace(Url.href);
+      }
     }
   }, [pathname, state]);
   return <></>;

@@ -1,6 +1,5 @@
 import { useImageState } from "~/components/state/ImageState";
 import { GalleryObject } from "./GalleryPage";
-import { ContactPage } from "./ContactPage";
 import { MeeLinks } from "./LinksPage";
 import React, { useEffect, useMemo, useState } from "react";
 import { findMee } from "~/data/find/findMee";
@@ -14,6 +13,7 @@ import {
   CharacterListLabelContainer,
 } from "./CharacterPage";
 import { useCharacters } from "~/components/state/CharacterState";
+import { FormLink } from "~/routes/contact";
 
 const LinksStyle: React.CSSProperties = {
   minHeight: "3em",
@@ -25,6 +25,7 @@ export const WorksPage = React.memo(function WorksPage() {
         <h2 translate="no">WORKS</h2>
         <h4>おしごとページ</h4>
       </div>
+      <FormLink />
       <div className="status">
         <h2 className="color-main en-title-font">
           <span translate="no">Status</span>
@@ -62,7 +63,7 @@ export const WorksPage = React.memo(function WorksPage() {
           editType="textarea"
         />
       </div>
-      <ContactPage />
+      <FormLink />
     </div>
   );
 });
