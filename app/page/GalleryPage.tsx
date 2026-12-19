@@ -38,6 +38,7 @@ import {
   RiChatPrivateLine,
   RiCupFill,
   RiFilePdf2Fill,
+  RiFolderImageFill,
   RiHazeFill,
   RiHomeGearLine,
   RiKeynoteFill,
@@ -108,7 +109,12 @@ import {
 import { Modal } from "~/components/layout/Modal";
 import { ObjectIndexedDBDownloadButton } from "~/components/button/ObjectDownloadButton";
 import { TbDatabaseImport, TbListCheck, TbMenuOrder } from "react-icons/tb";
-import { Md3dRotation, MdInsertDriveFile, MdMoveToInbox, MdOutlineApps } from "react-icons/md";
+import {
+  Md3dRotation,
+  MdInsertDriveFile,
+  MdMoveToInbox,
+  MdOutlineApps,
+} from "react-icons/md";
 import { ArrayEnv } from "~/Env";
 import {
   useLikeState,
@@ -1309,9 +1315,16 @@ function GalleryBody({
                         toEnableTitle="0xFFFFFFFF件まで表示する"
                         toDisableTitle="元の件数で表示"
                         searchKey="curMax"
-                        searchValue={0xFFFFFFFF}
+                        searchValue={0xffffffff}
                       >
                         <MdOutlineApps />
+                      </ModeSearchSwitch>
+                      <ModeSearchSwitch
+                        toEnableTitle="外側の画像まで表示する"
+                        toDisableTitle="外側の画像は表示しない"
+                        searchKey="forceShowOutside"
+                      >
+                        <RiFolderImageFill />
                       </ModeSearchSwitch>
                       <CheckedOnly />
                     </IconsFoldButton>
@@ -1381,26 +1394,29 @@ interface GalleryImageListProps extends GalleryItemVisibleProps {
   visible?: boolean;
   windowSize: [number, number];
   windowScroll: [number, number];
+  forceShowOutside?: boolean;
 }
 interface GalleryImageItemProps extends Omit<GalleryImageListProps, "images"> {
   image: ImageType;
-  search: string;
+  searchParams: URLSearchParams;
 }
 const GalleryImageList = React.memo(function GalleryImageList(
   args: GalleryImageListProps,
 ) {
-  const { images, newArgs } = useMemo(() => {
-    const { images, ...newArgs } = args;
-    return { images, newArgs };
+  let { images, forceShowOutside, newArgs } = useMemo(() => {
+    const { images, forceShowOutside, ...newArgs } = args;
+    return { images, forceShowOutside, newArgs };
   }, [args]);
-  const search = useLocation().search;
+  const searchParams = useSearchParams()[0];
+  if (searchParams.has("forceShowOutside")) forceShowOutside = true;
   return (
     <>
       {images.map((image, i) => (
         <GalleryWrapperImageItem
           key={image.key}
           image={image}
-          search={search}
+          searchParams={searchParams}
+          forceShowOutside={forceShowOutside}
           data-index={i}
           {...newArgs}
         />
@@ -1414,6 +1430,7 @@ export const currentGalleryImageItemMap = new Map<string, ImageType>();
 function GalleryWrapperImageItem({
   image,
   galleryName,
+  forceShowOutside,
   ...args
 }: GalleryImageItemProps) {
   let { windowSize, windowScroll, visible } = args;
@@ -1440,7 +1457,7 @@ function GalleryWrapperImageItem({
 
   return (
     <div className="item-wrap" ref={ref}>
-      {visibleImage ? (
+      {forceShowOutside || visibleImage ? (
         <GalleryImageItem image={image} galleryName={galleryName} {...args} />
       ) : null}
     </div>
@@ -1457,7 +1474,7 @@ const GalleryImageItem = React.memo(function GalleryImageItem({
   visibleYear,
   visibleMonth,
   visibleTitle,
-  search,
+  searchParams,
 }: GalleryImageItemProps) {
   const [multiSelect, setMultiSelect] = useImageMultiSelect();
   const isMultiSelectMode = useMemo(
@@ -1478,7 +1495,6 @@ const GalleryImageItem = React.memo(function GalleryImageItem({
     title?: string;
   } => {
     if (!visibleImage) return { to: "" };
-    const searchParams = new URLSearchParams(search);
     if (image.direct) return { to: image.src ?? "" };
     searchParams.set("image", image.key);
     if (galleryName && image.albumObject?.name !== galleryName)
@@ -1491,7 +1507,7 @@ const GalleryImageItem = React.memo(function GalleryImageItem({
       preventScrollReset: true,
       title: image.title || undefined,
     };
-  }, [image, search, visibleImage]);
+  }, [image, searchParams, visibleImage]);
   const ImageTimeFrameTag = useMemo(() => {
     return TimeframeTags.find((tt) =>
       image.tags?.some((tag) => tt.value === tag),
