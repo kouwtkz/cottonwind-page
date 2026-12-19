@@ -12,6 +12,7 @@ type defineSortTagsUnion =
 type defineDisplayTagsUnion =
   | "creationTime"
   | "year"
+  | "month"
   | "title"
   | "likeCount"
   | "mix"

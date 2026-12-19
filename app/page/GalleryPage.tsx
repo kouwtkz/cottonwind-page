@@ -108,7 +108,7 @@ import {
 import { Modal } from "~/components/layout/Modal";
 import { ObjectIndexedDBDownloadButton } from "~/components/button/ObjectDownloadButton";
 import { TbDatabaseImport, TbListCheck, TbMenuOrder } from "react-icons/tb";
-import { Md3dRotation, MdInsertDriveFile, MdMoveToInbox } from "react-icons/md";
+import { Md3dRotation, MdInsertDriveFile, MdMoveToInbox, MdOutlineApps } from "react-icons/md";
 import { ArrayEnv } from "~/Env";
 import {
   useLikeState,
@@ -276,6 +276,7 @@ export function GalleryObject(args: GalleryObjectProps) {
     visibleCreationTime,
     visibleLikeCount,
     visibleYear,
+    visibleMonth,
     visibleTitle,
     totalCount,
     totalCreationTime,
@@ -284,6 +285,7 @@ export function GalleryObject(args: GalleryObjectProps) {
     let visibleCreationTime = false;
     let visibleLikeCount = false;
     let visibleYear = false;
+    let visibleMonth = false;
     let visibleTitle = false;
     let totalCreationTime = false;
     let totalLikeCount = false;
@@ -305,6 +307,9 @@ export function GalleryObject(args: GalleryObjectProps) {
               break;
             case "year":
               visibleYear = true;
+              break;
+            case "month":
+              visibleMonth = true;
               break;
             case "title":
               visibleTitle = true;
@@ -335,6 +340,7 @@ export function GalleryObject(args: GalleryObjectProps) {
       visibleCreationTime,
       visibleLikeCount,
       visibleYear,
+      visibleMonth,
       visibleTitle,
       totalCreationTime,
       totalLikeCount,
@@ -582,6 +588,10 @@ export function GalleryObject(args: GalleryObjectProps) {
     () => visibleYear || visibleMap.has("year"),
     [visibleYear, visibleMap],
   );
+  visibleMonth = useMemo(
+    () => visibleMonth || visibleMap.has("month"),
+    [visibleMonth, visibleMap],
+  );
   visibleTitle = useMemo(
     () => visibleTitle || visibleMap.has("title"),
     [visibleTitle, visibleMap],
@@ -745,6 +755,7 @@ export function GalleryObject(args: GalleryObjectProps) {
         visibleLikeCount={visibleLikeCount}
         totalLikeCount={totalLikeCount}
         visibleYear={visibleYear}
+        visibleMonth={visibleMonth}
         visibleTitle={visibleTitle}
       />
     ),
@@ -758,7 +769,7 @@ export function GalleryObject(args: GalleryObjectProps) {
       totalCreationTime,
       visibleLikeCount,
       totalLikeCount,
-      visibleYear,
+      visibleMonth,
       visibleTitle,
     ],
   );
@@ -872,6 +883,7 @@ function GalleryBody({
   visibleCreationTime,
   visibleLikeCount,
   visibleYear,
+  visibleMonth,
   visibleTitle,
   totalCreationTime,
   totalLikeCount,
@@ -905,6 +917,7 @@ function GalleryBody({
       visibleCreationTime,
       visibleLikeCount,
       visibleYear,
+      visibleMonth,
       visibleTitle,
     }),
     [
@@ -915,6 +928,7 @@ function GalleryBody({
       visibleCreationTime,
       visibleLikeCount,
       visibleYear,
+      visibleMonth,
       visibleTitle,
     ],
   );
@@ -1291,6 +1305,14 @@ function GalleryBody({
                       >
                         <RiChatPrivateLine />
                       </ModeSearchSwitch>
+                      <ModeSearchSwitch
+                        toEnableTitle="0xFFFFFFFF件まで表示する"
+                        toDisableTitle="元の件数で表示"
+                        searchKey="curMax"
+                        searchValue={0xFFFFFFFF}
+                      >
+                        <MdOutlineApps />
+                      </ModeSearchSwitch>
                       <CheckedOnly />
                     </IconsFoldButton>
                     <IconsFoldButton
@@ -1433,6 +1455,7 @@ const GalleryImageItem = React.memo(function GalleryImageItem({
   visibleCreationTime,
   visibleLikeCount,
   visibleYear,
+  visibleMonth,
   visibleTitle,
   search,
 }: GalleryImageItemProps) {
@@ -1504,6 +1527,7 @@ const GalleryImageItem = React.memo(function GalleryImageItem({
             visibleCreationTime={visibleCreationTime}
             visibleLikeCount={visibleLikeCount}
             visibleYear={visibleYear}
+            visibleMonth={visibleMonth}
             visibleTitle={visibleTitle}
           />
           {image.type === "ebook" || image.type === "goods" ? (
@@ -1622,6 +1646,10 @@ function GalleryContentMain(args: GalleryContentMainProps) {
     () => item.visibleYear || args.visibleYear,
     [item.visibleYear, args.visibleYear],
   );
+  const visibleMonth = useMemo(
+    () => item.visibleMonth || args.visibleMonth,
+    [item.visibleMonth, args.visibleMonth],
+  );
   let {
     name,
     linkLabel,
@@ -1658,12 +1686,13 @@ function GalleryContentMain(args: GalleryContentMainProps) {
       befCurMax.current = curMaxState;
     }
   }, [curMaxState, curMaxStateName]);
+  const searchCurMax = searchParams.get("curMax");
   const curMax = useMemo(() => {
-    let curMax = curMaxState;
+    let curMax = searchCurMax ? Number(searchCurMax) : curMaxState;
     if (w >= 768) curMax = Math.ceil(curMax / 5) * 5;
     else curMax = Math.ceil(curMax / 4) * 4;
     return curMax;
-  }, [curMaxState, w]);
+  }, [curMaxState, searchCurMax, w]);
   const labelString = useMemo(() => label || name, [name, label]);
   const nav = useNavigate();
   const { Set } = useSelectImageState();
@@ -1758,6 +1787,7 @@ function GalleryContentMain(args: GalleryContentMainProps) {
           visibleCreationTime={visibleCreationTime}
           visibleLikeCount={visibleLikeCount}
           visibleYear={visibleYear}
+          visibleMonth={visibleMonth}
           visibleTitle={visibleTitle}
           windowSize={windowSize}
           windowScroll={windowScroll}
@@ -1991,6 +2021,7 @@ const galleryDisplayTags = [
     "mix",
     "title",
     "year",
+    "month",
     "creationTime",
     "likeCount",
     "total",
@@ -2089,6 +2120,7 @@ function GalleryItemRibbon({
   visibleCreationTime,
   visibleLikeCount,
   visibleYear,
+  visibleMonth,
   visibleTitle,
 }: GalleryItemRibbonProps) {
   const trigger = useGalleryRibbonUpdateTrigger()[0];
@@ -2124,14 +2156,22 @@ function GalleryItemRibbon({
       return { label: image.like.count.toString(), className: "like" };
     }
   }, [visibleLikeCount, image, trigger]);
-  const itemOfYear = useMemo<GalleryItemRibbonListType | undefined>(() => {
-    if ((visibleYear || yearRibbon) && image.time) {
-      return {
-        label: image.time.year.toString(),
-        className: "year",
-      };
+  const itemOfTime = useMemo<GalleryItemRibbonListType | undefined>(() => {
+    if (image.time) {
+      let timeLabel = "";
+      if (visibleYear || yearRibbon) timeLabel += image.time.year.toString();
+      if (visibleMonth) {
+        if (timeLabel) timeLabel += "年";
+        timeLabel += image.time.month.toString() + "月";
+      }
+      if (timeLabel) {
+        return {
+          label: timeLabel,
+          className: "time",
+        };
+      }
     }
-  }, [visibleYear, yearRibbon, image, trigger]);
+  }, [visibleYear, visibleMonth, yearRibbon, image, trigger]);
   const itemOfTitle = useMemo(() => {
     if (visibleTitle) {
       let label = image.title || image.key;
@@ -2144,7 +2184,7 @@ function GalleryItemRibbon({
   const list = useMemo(() => {
     const list: GalleryItemRibbonListType[] = [];
     if (itemOfTitle) list.push(itemOfTitle);
-    if (itemOfYear) list.push(itemOfYear);
+    if (itemOfTime) list.push(itemOfTime);
     if (itemOfCreationTime) list.push(itemOfCreationTime);
     if (itemOfLikeCount) list.push(itemOfLikeCount);
     if (itemOfUpdate) list.push(itemOfUpdate);
@@ -2152,7 +2192,7 @@ function GalleryItemRibbon({
     return list;
   }, [
     itemOfTitle,
-    itemOfYear,
+    itemOfTime,
     itemOfCreationTime,
     itemOfLikeCount,
     itemOfUpdate,

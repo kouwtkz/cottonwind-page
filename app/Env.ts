@@ -472,6 +472,9 @@ export function defineDisplayTags(tags: defineDisplayTagsUnion[]) {
       case "year":
         options.push({ value: "visible:year", label: "📅公開年", nameGuide: "こうかいとし" });
         break;
+      case "month":
+        options.push({ value: "visible:month", label: "🗓️公開月", nameGuide: "こうかいつき" });
+        break;
       case "title":
         options.push({ value: "visible:title", label: "🔤タイトル", nameGuide: "なまえ" });
         break;

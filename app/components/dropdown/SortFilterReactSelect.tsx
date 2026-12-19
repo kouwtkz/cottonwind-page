@@ -46,8 +46,13 @@ export function ContentsTagsSelect({
       .map((v) => `sort:${v}`) || [];
   const searchVisible =
     searchParams
-      .get("visible")
-      ?.split(",")
+      .getAll("visible")
+      .reduce<string[]>((a, c) => {
+        c.split(",").forEach((v) => {
+          a.push(v);
+        });
+        return a;
+      }, [])
       .map((v) => `visible:${v}`) || [];
   const searchCopyright =
     searchParams

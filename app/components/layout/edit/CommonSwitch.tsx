@@ -55,14 +55,16 @@ interface ModeSearchSwitchProps
   toEnableTitle?: string;
   toDisableTitle?: string;
   searchKey: string;
+  searchValue?: string | number;
   ref?: React.RefObject<HTMLAnchorElement>;
-  disabled?: boolean
+  disabled?: boolean;
 }
 export function ModeSearchSwitch({
   toEnableTitle = "有効にする",
   toDisableTitle = "元に戻す",
   children = <AiOutlineTool />,
   searchKey,
+  searchValue = "on",
   ref,
   ...props
 }: ModeSearchSwitchProps) {
@@ -71,9 +73,9 @@ export function ModeSearchSwitch({
   const [isEnable, href] = useMemo(() => {
     const has = searchParams.has(searchKey);
     if (has) searchParams.delete(searchKey);
-    else searchParams.set(searchKey, "on");
+    else searchParams.set(searchKey, String(searchValue));
     return [has, searchParams.size ? "?" + searchParams.toString() : ""];
-  }, [searchKey, searchParams]);
+  }, [searchKey, searchValue, searchParams]);
   return (
     <Link
       title={isEnable ? toDisableTitle : toEnableTitle}

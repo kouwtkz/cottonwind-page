@@ -18,6 +18,7 @@ interface GalleryListPropsBase {
   hideWhenEmpty?: boolean;
   notYearList?: boolean;
   visibleYear?: boolean;
+  visibleMonth?: boolean;
 }
 
 type YearListType = { year: number; value?: string; label?: string; count: number };
@@ -68,6 +69,7 @@ interface GalleryItemVisibleProps {
   visibleCreationTime?: boolean;
   visibleLikeCount?: boolean;
   visibleYear?: boolean;
+  visibleMonth?: boolean;
   visibleTitle?: boolean;
 }
 interface GalleryTotalProps {
